@@ -41,7 +41,24 @@ Alle Anfragen stehen an einem Ort, mit Datum und Status. Nichts geht doppelt ode
 
 ## Status
 
-Funktionsfähiger Prototyp, mit Testmails erprobt. Zum Testen reagiert er nur auf Mails mit einem bestimmten Betreff. Für den echten Einsatz würde dieser Filter angepasst. Die Wege für bereits bekannte Anfragen sind teilweise noch Platzhalter und werden ausgebaut.
+Funktionsfähiger Prototyp, mit Testmails erprobt. Zum Testen reagiert er nur auf Mails mit einem bestimmten Betreff. Für den echten Einsatz würde dieser Filter angepasst. Die Wege für bereits bekannte Anfragen sind teilweise noch Platzhalter (siehe geplanter Ausbau).
+
+## Geplanter Ausbau: Wege für bereits bekannte Anfragen
+
+Kommt eine Mail ein zweites Mal ins Szenario, zeigt ihr Status im Data Store, wie weit sie beim ersten Mal gekommen ist. Bleibt ein Status stehen, ist der Ablauf mittendrin abgebrochen.
+
+| Status | Bedeutung | Geplant |
+|---|---|---|
+| `neu` | Abbruch vor oder beim Eintrag in Google Sheets | Zur Prüfung markieren (`pruefung_erforderlich`, mit Prüfgrund) und eine Mail „PRÜFUNG NÖTIG – Kundenanfrage hängt fest“ an den Betrieb |
+| `benachrichtigung_offen` | Zeile steht in der Tabelle, Benachrichtigung fehlt | Gleiches Muster, Mail „PRÜFUNG NÖTIG – Benachrichtigung fehlt“ |
+| `abgeschlossen` | Alles erledigt | Bewusst nichts tun, der Platzhalter bleibt |
+
+Dabei gilt:
+
+- **Nicht automatisch nachholen:** Die abgebrochene Ausführung liegt schon zur Nachbearbeitung in Make. Würde der Ablauf sie zusätzlich selbst nachholen, entstünden doppelte Tabellenzeilen. Deshalb meldet er nur, und ein Mensch entscheidet.
+- **Nur einmal melden:** Die Prüf-Mail geht nur raus, wenn die Anfrage noch nicht zur Prüfung markiert ist.
+
+Der Ausbau ist entworfen, aber noch nicht ins Szenario übernommen. Die Wege greifen nur, wenn eine Mail erneut eingelesen wird, etwa nach einem manuellen Neustart des Szenarios. Für den Testbetrieb ist er deshalb nicht dringend.
 
 ## Was ich dabei gelernt habe
 

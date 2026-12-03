@@ -52,6 +52,21 @@ Notfälle fallen sofort auf. Routine-Anfragen kommen schon vorsortiert und zusam
 
 Funktionsfähiger Prototyp, mit Testmails erprobt. Für den Einsatz bei einem echten Betrieb würden noch dazukommen: Benachrichtigung direkt an die zuständige Person statt an eine Sammeladresse sowie eine Übersichtstabelle aller Anfragen.
 
+## Geplanter Ausbau: bereits verarbeitete Mails
+
+Im Weg für Mails, die schon im Data Store stehen, sind zwei Abzweige noch Platzhalter:
+
+| Status | Bedeutung | Geplant |
+|---|---|---|
+| `pruefung_offen` | Die Prüf-Mail an einen Menschen ist schon raus | Bewusst nichts tun, der Platzhalter bleibt |
+| `in_bearbeitung` | Die KI hat die Mail analysiert, aber der Ablauf wurde nicht abgeschlossen | Mail „PRÜFUNG NÖTIG – E-Mail hängt in Bearbeitung“ mit Absender, Kategorie und Dringlichkeit, danach `benachrichtigungsstatus = versendet`, damit die Meldung nur einmal kommt |
+
+Der zweite Fall ist wichtig: Eine Mail bleibt in `in_bearbeitung` hängen, wenn der Versand fehlschlägt oder die KI-Antwort zu keinem der drei Router-Wege passt (zum Beispiel, weil `menschliche_pruefung` fehlt). Ohne den Ausbau bemerkt das niemand.
+
+Dabei ist mir außerdem aufgefallen: Der Weg „Fehlerstatus erkannt“ wird nie ausgelöst, weil kein Schritt den Status `fehler` setzt. Er soll entweder entfernt oder an die Fehlerbehandlung angebunden werden.
+
+Der Ausbau ist entworfen, aber noch nicht ins Szenario übernommen. Das [`blueprint.json`](blueprint.json) zeigt deshalb weiter den aktuellen Stand mit Platzhaltern.
+
 ## Was ich dabei gelernt habe
 
 - Wie man einen Prompt schreibt, dessen Antwort eine Maschine weiterverarbeiten kann, nicht nur ein Mensch
