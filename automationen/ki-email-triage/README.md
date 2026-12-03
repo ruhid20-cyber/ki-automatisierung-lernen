@@ -65,7 +65,7 @@ Der zweite Fall ist wichtig: Eine Mail bleibt in `in_bearbeitung` hängen, wenn 
 
 Dabei ist mir außerdem aufgefallen: Der Weg „Fehlerstatus erkannt“ wird nie ausgelöst, weil kein Schritt den Status `fehler` setzt. Er soll entweder entfernt oder an die Fehlerbehandlung angebunden werden.
 
-Der Ausbau ist entworfen, aber noch nicht ins Szenario übernommen. Das [`blueprint.json`](blueprint.json) zeigt deshalb weiter den aktuellen Stand mit Platzhaltern.
+Der Ausbau ist entworfen, aber noch nicht ins Szenario übernommen. Das [`blueprint.json`](blueprint.json) zeigt deshalb weiter den aktuellen Stand mit Platzhaltern. Der entworfene Ausbau liegt fertig in [`blueprint-geplant.json`](blueprint-geplant.json).
 
 ## Was ich dabei gelernt habe
 
@@ -77,3 +77,4 @@ Der Ausbau ist entworfen, aber noch nicht ins Szenario übernommen. Das [`bluepr
 ## Dateien
 
 - [`blueprint.json`](blueprint.json): Export des Make-Szenarios. Persönliche Daten, Verbindungen und IDs sind entfernt. Nach dem Import müssen eigene Verbindungen (Gmail, OpenAI), ein eigener Data Store und die Empfängeradresse eingetragen werden.
+- [`blueprint-geplant.json`](blueprint-geplant.json): Szenario mit dem geplanten Ausbau (neuer Weg für `in_bearbeitung`), noch nicht in Make übernommen und nicht getestet. Ebenfalls bereinigt, nach dem Import gelten dieselben Schritte wie oben.

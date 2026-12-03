@@ -58,10 +58,14 @@ Dabei gilt:
 - **Nicht automatisch nachholen:** Die abgebrochene Ausführung liegt schon zur Nachbearbeitung in Make. Würde der Ablauf sie zusätzlich selbst nachholen, entstünden doppelte Tabellenzeilen. Deshalb meldet er nur, und ein Mensch entscheidet.
 - **Nur einmal melden:** Die Prüf-Mail geht nur raus, wenn die Anfrage noch nicht zur Prüfung markiert ist.
 
-Der Ausbau ist entworfen, aber noch nicht ins Szenario übernommen. Die Wege greifen nur, wenn eine Mail erneut eingelesen wird, etwa nach einem manuellen Neustart des Szenarios. Für den Testbetrieb ist er deshalb nicht dringend.
+Der Ausbau ist entworfen, aber noch nicht ins Szenario übernommen. Die Wege greifen nur, wenn eine Mail erneut eingelesen wird, etwa nach einem manuellen Neustart des Szenarios. Für den Testbetrieb ist er deshalb nicht dringend. Der entworfene Ausbau liegt fertig in [`blueprint-geplant.json`](blueprint-geplant.json).
 
 ## Was ich dabei gelernt habe
 
 - Wie man mit einem Data Store Zustände über mehrere Durchläufe hinweg speichert
 - Wie Fehlerbehandlung (Break-Direktive) in Make funktioniert
 - Warum man den Status nach jedem Schritt festhält und nicht erst am Ende
+
+## Dateien
+
+- [`blueprint-geplant.json`](blueprint-geplant.json): Export des Make-Szenarios mit dem geplanten Ausbau der Wege für bekannte Anfragen, noch nicht in Make übernommen und nicht getestet. Persönliche Daten, Verbindungen, IDs und die Tabellen-ID sind entfernt. Nach dem Import müssen eigene Verbindungen (Gmail, Google Sheets), ein eigener Data Store, die eigene Tabelle und die Empfängeradresse eingetragen werden.
