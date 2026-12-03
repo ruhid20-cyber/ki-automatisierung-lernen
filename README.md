@@ -40,7 +40,12 @@ Seit ich verstanden habe, dass KI nicht nur zum Konsumieren da ist, sondern ein 
 
 ## Projekte
 
-> Hier stehen bald meine ersten fertigen Automationen. Jedes Projekt bekommt eine kurze Beschreibung: Problem → Lösung → Ergebnis.
+| Projekt | Was es macht | Werkzeuge |
+|---|---|---|
+| [KI-E-Mail-Triage](automationen/ki-email-triage/) | KI ordnet eingehende Mails nach Kategorie und Dringlichkeit ein; Notfälle fallen sofort auf, heikle Fälle gehen an einen Menschen | Make, Gmail, OpenAI |
+| [Kundenanfragen erfassen](automationen/kundenanfragen-erfassung/) | Neue Anfragen landen automatisch in einer Tabelle, mit Duplikatschutz und Status | Make, Gmail, Google Sheets |
+
+Jedes Projekt ist nach dem Schema **Problem → Lösung → Ergebnis** beschrieben.
 
 ---
 
