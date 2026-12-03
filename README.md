@@ -44,6 +44,7 @@ Seit ich verstanden habe, dass KI nicht nur zum Konsumieren da ist, sondern ein 
 |---|---|---|
 | [KI-E-Mail-Triage](automationen/ki-email-triage/) | KI ordnet eingehende Mails nach Kategorie und Dringlichkeit ein; Notfälle fallen sofort auf, heikle Fälle gehen an einen Menschen | Make, Gmail, OpenAI |
 | [Kundenanfragen erfassen](automationen/kundenanfragen-erfassung/) | Neue Anfragen landen automatisch in einer Tabelle, mit Duplikatschutz und Status | Make, Gmail, Google Sheets |
+| [Bewerbungsübersicht am Morgen](automationen/bewerbungsuebersicht/) | Werktags um 7 Uhr filtert eine KI die Bewerbungs-Mails heraus und schickt eine Übersicht mit nächsten Terminen und offenen Punkten | Zapier, Gmail, AI by Zapier |
 
 Jedes Projekt ist nach dem Schema **Problem → Lösung → Ergebnis** beschrieben.
 

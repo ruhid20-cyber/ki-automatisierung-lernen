@@ -1,0 +1,906 @@
+{
+  "name": "Ausbildung A1 - Kundenanfragen",
+  "flow": [
+    {
+      "id": 1,
+      "module": "google-email:triggerWatchNewEmails",
+      "version": 4,
+      "mapper": {},
+      "parameters": {
+        "from": "",
+        "size": {
+          "unit": "M",
+          "amount": null,
+          "criteria": "larger"
+        },
+        "limit": 1,
+        "folder": "INBOX",
+        "format": "full",
+        "subject": "AUSBILDUNG-A1-TEST",
+        "criteria": "all",
+        "markSeen": false,
+        "filterType": "simpleSearch",
+        "__IMTCONN__": null,
+        "excludeWords": "",
+        "includeWords": "",
+        "hasAttachment": false
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 900
+        },
+        "restore": {
+          "parameters": {
+            "size": {
+              "nested": {
+                "unit": {
+                  "label": "MB (Megabyte)"
+                },
+                "criteria": {
+                  "label": "Größer als"
+                }
+              }
+            },
+            "folder": {
+              "label": "Inbox"
+            },
+            "format": {
+              "label": "Vollständiger Inhalt"
+            },
+            "criteria": {
+              "label": "All messages"
+            },
+            "filterType": {
+              "label": "Simple filter"
+            },
+            "__IMTCONN__": {
+              "data": {
+                "scoped": "true",
+                "connection": "google-email"
+              },
+              "label": "Gmail connection (deine-adresse@example.com)"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": 4,
+      "module": "datastore:ExistRecord",
+      "version": 1,
+      "mapper": {
+        "key": "{{1.id}}"
+      },
+      "parameters": {
+        "datastore": null
+      },
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 900
+        },
+        "restore": {
+          "parameters": {
+            "datastore": {
+              "label": "Ausbildung_A1_Duplikatschutz"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": 18,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "mapper": null,
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 900
+        }
+      },
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 5,
+              "module": "datastore:AddRecord",
+              "version": 1,
+              "filter": {
+                "name": "Nur neue Anfragen",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{4.exist}}",
+                      "b": "false",
+                      "o": "boolean:equal"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "key": "{{1.id}}",
+                "data": {
+                  "status": "neu"
+                },
+                "overwrite": false
+              },
+              "parameters": {
+                "datastore": null
+              },
+              "metadata": {
+                "designer": {
+                  "x": 900,
+                  "y": 300
+                },
+                "restore": {
+                  "expect": {
+                    "overwrite": {
+                      "mode": "chose"
+                    }
+                  },
+                  "parameters": {
+                    "datastore": {
+                      "label": "Ausbildung_A1_Duplikatschutz"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "id": 2,
+              "module": "google-sheets:addRow",
+              "version": 2,
+              "mapper": {
+                "from": "drive",
+                "mode": "select",
+                "values": {
+                  "Status": "Neu",
+                  "Betreff ": "{{1.subject}}",
+                  "Nachricht": "{{1.fullTextBody}}",
+                  "Eingangsdatum": "{{1.internalDate}}",
+                  "Nachrichten-ID": "{{1.id}}"
+                },
+                "sheetId": "Tabellenblatt1",
+                "spreadsheetId": "/DEINE-TABELLEN-ID",
+                "includesHeaders": true,
+                "insertDataOption": "INSERT_ROWS",
+                "useColumnHeaders": true,
+                "valueInputOption": "USER_ENTERED",
+                "insertUnformatted": false
+              },
+              "parameters": {
+                "__IMTCONN__": null
+              },
+              "onerror": [
+                {
+                  "id": 17,
+                  "module": "builtin:Break",
+                  "version": 1,
+                  "mapper": {
+                    "retry": false
+                  },
+                  "parameters": {},
+                  "metadata": {
+                    "designer": {
+                      "x": 1500,
+                      "y": 600
+                    },
+                    "restore": {
+                      "expect": {
+                        "retry": {
+                          "mode": "chose"
+                        }
+                      }
+                    }
+                  }
+                }
+              ],
+              "metadata": {
+                "designer": {
+                  "x": 1200,
+                  "y": 300
+                },
+                "restore": {
+                  "expect": {
+                    "from": {
+                      "label": "My Drive"
+                    },
+                    "mode": {
+                      "label": "Search by path"
+                    },
+                    "sheetId": {
+                      "label": "Tabellenblatt1"
+                    },
+                    "spreadsheetId": {
+                      "path": [
+                        "Ausbildung_A1_Testanfragen"
+                      ]
+                    },
+                    "includesHeaders": {
+                      "label": "Yes"
+                    },
+                    "insertDataOption": {
+                      "mode": "chose",
+                      "label": "Insert rows"
+                    },
+                    "useColumnHeaders": {
+                      "label": "Yes"
+                    },
+                    "valueInputOption": {
+                      "mode": "chose",
+                      "label": "User entered"
+                    },
+                    "insertUnformatted": {
+                      "mode": "chose"
+                    }
+                  },
+                  "parameters": {
+                    "__IMTCONN__": {
+                      "data": {
+                        "scoped": "true",
+                        "connection": "google"
+                      },
+                      "label": "Google connection (deine-adresse@example.com)"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "id": 16,
+              "module": "datastore:UpdateRecord",
+              "version": 1,
+              "mapper": {
+                "key": "{{1.id}}",
+                "data": {
+                  "status": "benachrichtigung_offen",
+                  "pruefgrund": ""
+                },
+                "upsert": false,
+                "overwriteArrays": false
+              },
+              "parameters": {
+                "datastore": null
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1500,
+                  "y": 150
+                },
+                "restore": {
+                  "expect": {
+                    "data": {
+                      "nested": {
+                        "pruefung_erforderlich": {
+                          "mode": "chose"
+                        }
+                      }
+                    },
+                    "upsert": {
+                      "mode": "chose"
+                    },
+                    "overwriteArrays": {
+                      "mode": "chose"
+                    }
+                  },
+                  "parameters": {
+                    "datastore": {
+                      "label": "Ausbildung_A1_Duplikatschutz"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "id": 3,
+              "module": "google-email:sendAnEmail",
+              "version": 4,
+              "mapper": {
+                "to": [
+                  "deine-adresse@example.com"
+                ],
+                "subject": "Neue Kundenanfrage:{{1.subject}}",
+                "bodyType": "collection",
+                "contents": [
+                  {
+                    "text": "Empfänger: {{1.to[].email}}\nBetreff: {{1.subject}}\nNachrichtentext: {{1.fullTextBody}}\nStatus: Neu",
+                    "image": {}
+                  }
+                ]
+              },
+              "parameters": {
+                "__IMTCONN__": null
+              },
+              "onerror": [
+                {
+                  "id": 15,
+                  "module": "builtin:Break",
+                  "version": 1,
+                  "mapper": {
+                    "retry": false
+                  },
+                  "parameters": {},
+                  "metadata": {
+                    "designer": {
+                      "x": 2100,
+                      "y": 300
+                    },
+                    "restore": {
+                      "expect": {
+                        "retry": {
+                          "mode": "chose"
+                        }
+                      }
+                    }
+                  }
+                }
+              ],
+              "metadata": {
+                "designer": {
+                  "x": 1800,
+                  "y": 150
+                },
+                "restore": {
+                  "expect": {
+                    "cc": {
+                      "mode": "chose"
+                    },
+                    "to": {
+                      "mode": "chose",
+                      "items": [
+                        null
+                      ]
+                    },
+                    "bcc": {
+                      "mode": "chose"
+                    },
+                    "from": {
+                      "mode": "chose"
+                    },
+                    "bodyType": {
+                      "label": "Sammlung von Inhalten (Text, Bilder usw.)"
+                    },
+                    "contents": {
+                      "mode": "chose",
+                      "items": [
+                        {
+                          "image": {
+                            "collapsed": true
+                          }
+                        }
+                      ]
+                    },
+                    "signature": {
+                      "mode": "edit"
+                    },
+                    "attachments": {
+                      "mode": "chose"
+                    },
+                    "emailHeaders": {
+                      "mode": "chose"
+                    }
+                  },
+                  "parameters": {
+                    "__IMTCONN__": {
+                      "data": {
+                        "scoped": "true",
+                        "connection": "google-email"
+                      },
+                      "label": "Gmail connection (deine-adresse@example.com)"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "id": 6,
+              "module": "datastore:UpdateRecord",
+              "version": 1,
+              "mapper": {
+                "key": "{{1.id}}",
+                "data": {
+                  "status": "abgeschlossen",
+                  "pruefgrund": ""
+                },
+                "upsert": false,
+                "overwriteArrays": false
+              },
+              "parameters": {
+                "datastore": null
+              },
+              "metadata": {
+                "designer": {
+                  "x": 2100,
+                  "y": 0
+                },
+                "restore": {
+                  "expect": {
+                    "data": {
+                      "nested": {
+                        "pruefung_erforderlich": {
+                          "mode": "chose"
+                        }
+                      }
+                    },
+                    "upsert": {
+                      "mode": "chose"
+                    },
+                    "overwriteArrays": {
+                      "mode": "chose"
+                    }
+                  },
+                  "parameters": {
+                    "datastore": {
+                      "label": "Ausbildung_A1_Duplikatschutz"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 19,
+              "module": "datastore:GetRecord",
+              "version": 1,
+              "filter": {
+                "name": "Bekannte Anfragen",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{4.exist}}",
+                      "b": "true",
+                      "o": "boolean:equal"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "key": "{{1.id}}",
+                "returnWrapped": false
+              },
+              "parameters": {
+                "datastore": null
+              },
+              "metadata": {
+                "designer": {
+                  "x": 900,
+                  "y": 1350
+                },
+                "restore": {
+                  "parameters": {
+                    "datastore": {
+                      "label": "Ausbildung_A1_Duplikatschutz"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "id": 21,
+              "module": "builtin:BasicRouter",
+              "version": 1,
+              "mapper": null,
+              "parameters": {
+                "else": 3
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1200,
+                  "y": 1350
+                }
+              },
+              "routes": [
+                {
+                  "flow": [
+                    {
+                      "id": 22,
+                      "module": "datastore:UpdateRecord",
+                      "version": 1,
+                      "filter": {
+                        "name": "Neu",
+                        "conditions": [
+                          [
+                            {
+                              "a": "{{19.status}}",
+                              "b": "neu",
+                              "o": "text:equal"
+                            }
+                          ]
+                        ]
+                      },
+                      "mapper": {
+                        "key": "{{1.id}}",
+                        "data": {
+                          "status": "neu",
+                          "pruefgrund": "Ablauf nach Status neu abgebrochen: Zeile in Google Sheets fehlt vermutlich. Unvollständige Ausführung in Make prüfen.",
+                          "pruefung_erforderlich": true
+                        },
+                        "upsert": false,
+                        "overwriteArrays": false
+                      },
+                      "parameters": {
+                        "datastore": null
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 1500,
+                          "y": 900
+                        },
+                        "restore": {
+                          "expect": {
+                            "data": {
+                              "nested": {
+                                "pruefung_erforderlich": {
+                                  "mode": "chose"
+                                }
+                              }
+                            },
+                            "upsert": {
+                              "mode": "chose"
+                            },
+                            "overwriteArrays": {
+                              "mode": "chose"
+                            }
+                          },
+                          "parameters": {
+                            "datastore": {
+                              "label": "Ausbildung_A1_Duplikatschutz"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "id": 26,
+                      "module": "google-email:sendAnEmail",
+                      "version": 4,
+                      "filter": {
+                        "name": "Noch nicht gemeldet",
+                        "conditions": [
+                          [
+                            {
+                              "a": "{{19.pruefung_erforderlich}}",
+                              "b": "true",
+                              "o": "boolean:notequal"
+                            }
+                          ]
+                        ]
+                      },
+                      "mapper": {
+                        "to": [
+                          "deine-adresse@example.com"
+                        ],
+                        "subject": "PRÜFUNG NÖTIG – Kundenanfrage hängt fest: {{1.subject}}",
+                        "bodyType": "collection",
+                        "contents": [
+                          {
+                            "text": "Diese Anfrage wurde schon einmal angelegt, aber der Ablauf ist nach dem Status \"neu\" abgebrochen.\nDie Zeile in Google Sheets fehlt vermutlich, eine Benachrichtigung wurde nicht verschickt.\n\nBetreff: {{1.subject}}\nNachrichten-ID: {{1.id}}\nStatus: {{19.status}}\n\nBitte die unvollständige Ausführung in Make prüfen und dort fortsetzen.\nDiese Meldung kommt nur einmal pro Anfrage.",
+                            "image": {}
+                          }
+                        ]
+                      },
+                      "parameters": {
+                        "__IMTCONN__": null
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 1800,
+                          "y": 900
+                        },
+                        "restore": {
+                          "expect": {
+                            "cc": {
+                              "mode": "chose"
+                            },
+                            "to": {
+                              "mode": "chose",
+                              "items": [
+                                null
+                              ]
+                            },
+                            "bcc": {
+                              "mode": "chose"
+                            },
+                            "from": {
+                              "mode": "chose"
+                            },
+                            "bodyType": {
+                              "label": "Sammlung von Inhalten (Text, Bilder usw.)"
+                            },
+                            "contents": {
+                              "mode": "chose",
+                              "items": [
+                                {
+                                  "image": {
+                                    "collapsed": true
+                                  }
+                                }
+                              ]
+                            },
+                            "signature": {
+                              "mode": "edit"
+                            },
+                            "attachments": {
+                              "mode": "chose"
+                            },
+                            "emailHeaders": {
+                              "mode": "chose"
+                            }
+                          },
+                          "parameters": {
+                            "__IMTCONN__": {
+                              "data": {
+                                "scoped": "true",
+                                "connection": "google-email"
+                              },
+                              "label": "Gmail connection (deine-adresse@example.com)"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "flow": [
+                    {
+                      "id": 23,
+                      "module": "datastore:UpdateRecord",
+                      "version": 1,
+                      "filter": {
+                        "name": "Benachrichtigung offen",
+                        "conditions": [
+                          [
+                            {
+                              "a": "{{19.status}}",
+                              "b": "benachrichtigung_offen",
+                              "o": "text:equal"
+                            }
+                          ]
+                        ]
+                      },
+                      "mapper": {
+                        "key": "{{1.id}}",
+                        "data": {
+                          "status": "benachrichtigung_offen",
+                          "pruefgrund": "Zeile in Google Sheets geschrieben, Benachrichtigung aber nicht verschickt. Unvollständige Ausführung in Make prüfen.",
+                          "pruefung_erforderlich": true
+                        },
+                        "upsert": false,
+                        "overwriteArrays": false
+                      },
+                      "parameters": {
+                        "datastore": null
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 1500,
+                          "y": 1200
+                        },
+                        "restore": {
+                          "expect": {
+                            "data": {
+                              "nested": {
+                                "pruefung_erforderlich": {
+                                  "mode": "chose"
+                                }
+                              }
+                            },
+                            "upsert": {
+                              "mode": "chose"
+                            },
+                            "overwriteArrays": {
+                              "mode": "chose"
+                            }
+                          },
+                          "parameters": {
+                            "datastore": {
+                              "label": "Ausbildung_A1_Duplikatschutz"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "id": 27,
+                      "module": "google-email:sendAnEmail",
+                      "version": 4,
+                      "filter": {
+                        "name": "Noch nicht gemeldet",
+                        "conditions": [
+                          [
+                            {
+                              "a": "{{19.pruefung_erforderlich}}",
+                              "b": "true",
+                              "o": "boolean:notequal"
+                            }
+                          ]
+                        ]
+                      },
+                      "mapper": {
+                        "to": [
+                          "deine-adresse@example.com"
+                        ],
+                        "subject": "PRÜFUNG NÖTIG – Benachrichtigung fehlt: {{1.subject}}",
+                        "bodyType": "collection",
+                        "contents": [
+                          {
+                            "text": "Diese Anfrage steht schon in Google Sheets, aber die Benachrichtigung wurde nicht verschickt.\n\nBetreff: {{1.subject}}\nNachrichten-ID: {{1.id}}\nStatus: {{19.status}}\n\nBitte die Anfrage in der Tabelle ansehen und die unvollständige Ausführung in Make prüfen.\nDiese Meldung kommt nur einmal pro Anfrage.",
+                            "image": {}
+                          }
+                        ]
+                      },
+                      "parameters": {
+                        "__IMTCONN__": null
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 1800,
+                          "y": 1200
+                        },
+                        "restore": {
+                          "expect": {
+                            "cc": {
+                              "mode": "chose"
+                            },
+                            "to": {
+                              "mode": "chose",
+                              "items": [
+                                null
+                              ]
+                            },
+                            "bcc": {
+                              "mode": "chose"
+                            },
+                            "from": {
+                              "mode": "chose"
+                            },
+                            "bodyType": {
+                              "label": "Sammlung von Inhalten (Text, Bilder usw.)"
+                            },
+                            "contents": {
+                              "mode": "chose",
+                              "items": [
+                                {
+                                  "image": {
+                                    "collapsed": true
+                                  }
+                                }
+                              ]
+                            },
+                            "signature": {
+                              "mode": "edit"
+                            },
+                            "attachments": {
+                              "mode": "chose"
+                            },
+                            "emailHeaders": {
+                              "mode": "chose"
+                            }
+                          },
+                          "parameters": {
+                            "__IMTCONN__": {
+                              "data": {
+                                "scoped": "true",
+                                "connection": "google-email"
+                              },
+                              "label": "Gmail connection (deine-adresse@example.com)"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "flow": [
+                    {
+                      "id": 24,
+                      "module": "placeholder:Placeholder",
+                      "filter": {
+                        "name": "abgeschlossen",
+                        "conditions": [
+                          [
+                            {
+                              "a": "{{19.status}}",
+                              "b": "abgeschlossen",
+                              "o": "text:equal"
+                            }
+                          ]
+                        ]
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 1500,
+                          "y": 1500
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "flow": [
+                    {
+                      "id": 25,
+                      "module": "datastore:UpdateRecord",
+                      "version": 1,
+                      "filter": {
+                        "name": "Unbekannter Status",
+                        "conditions": []
+                      },
+                      "mapper": {
+                        "key": "{{1.id}}",
+                        "data": {
+                          "status": "{{19.status}}",
+                          "pruefgrund": "Unbekannter oder fehlender Bearbeitungsstatus",
+                          "pruefung_erforderlich": true
+                        },
+                        "upsert": false,
+                        "overwriteArrays": false
+                      },
+                      "parameters": {
+                        "datastore": null
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 1500,
+                          "y": 1800
+                        },
+                        "restore": {
+                          "expect": {
+                            "data": {
+                              "nested": {
+                                "pruefung_erforderlich": {
+                                  "mode": "chose"
+                                }
+                              }
+                            },
+                            "upsert": {
+                              "mode": "chose"
+                            },
+                            "overwriteArrays": {
+                              "mode": "chose"
+                            }
+                          },
+                          "parameters": {
+                            "datastore": {
+                              "label": "Ausbildung_A1_Duplikatschutz"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "instant": false,
+    "version": 1,
+    "designer": {
+      "orphans": []
+    },
+    "scenario": {
+      "dlq": true,
+      "slots": null,
+      "dataloss": false,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "roundtrips": 1,
+      "sequential": false,
+      "confidential": false,
+      "freshVariables": false,
+      "autoCommitTriggerLast": true
+    }
+  }
+}
