@@ -14,8 +14,9 @@ Mein Ziel ist es, solche Abläufe mit KI und Automatisierungswerkzeugen zu verei
 | Bereich | Werkzeuge |
 |---|---|
 | KI-Assistenten | Claude, ChatGPT |
-| Automatisierung | Make, Zapier |
+| Automatisierung | Make, Zapier, n8n |
 | Versionierung und Dokumentation | Git, GitHub |
+| Entwicklungsumgebung | VS Code, Claude Code |
 
 Die Liste wächst mit jedem Projekt.
 
