@@ -121,4 +121,6 @@ Die Summe rechnet ein n8n-Knoten aus, dazu gelten drei feste Regeln:
 ## Dateien
 
 - `README.md`: diese Beschreibung
-- Ein bereinigter Export des n8n-Workflows (ohne Telefonnummer, E-Mail-Adressen und Datei-IDs) folgt.
+- [`workflow.json`](workflow.json): Export des n8n-Workflows (29 Knoten), bereinigt. Telefonnummer, E-Mail-Adresse, Gehaltsvorstellung und die IDs meiner Google-Dateien sind durch Platzhalter wie `ID_DEINER_GOOGLE_TABELLE` ersetzt. Zugangsdaten enthält ein n8n-Export grundsätzlich nicht, die Verweise auf meine Credentials habe ich zusätzlich entfernt.
+
+**Selbst ausprobieren:** In n8n über **Import from File** die `workflow.json` laden. Danach eigene Verbindungen für Google Sheets, Docs, Drive, Gmail und Anthropic anlegen, die Platzhalter durch eigene Werte und Datei-IDs ersetzen und Profil und Wünsche im Knoten „KI-Bewertung“ anpassen. Vorher einmal von Hand starten und die Ergebnisse prüfen.

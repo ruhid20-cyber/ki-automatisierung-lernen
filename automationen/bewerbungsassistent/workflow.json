@@ -1,0 +1,1239 @@
+{
+  "name": "Bewerbungsassistent",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -288
+      ],
+      "id": "27e273a1-2105-4c8a-9d9f-e48a8e463f27",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-haiku-5-5",
+          "mode": "list",
+          "cachedResultName": "Claude Haiku 5.5"
+        },
+        "options": {
+          "temperature": 0
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [
+        2256,
+        -48
+      ],
+      "id": "4c048557-d08a-4fa4-94b1-416ef67b5a70",
+      "name": "Anthropic Chat Model",
+      "credentials": {
+        "anthropicApi": {
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"taetigkeit\": 32,\n  \"anforderungen\": 25,\n  \"ort\": 20,\n  \"einarbeitung\": 8,\n  \"muss_kriterium_verletzt\": false,\n  \"begruendung\": \"Kurze Begründung in ein bis zwei Sätzen\",\n  \"frist\": \"13.12.2026\",\n  \"ansprechperson\": \"Frau Janna Ruiters\",\n  \"kennziffer\": \"10-23/29 (169)\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2384,
+        -48
+      ],
+      "id": "4e268400-99b8-46b7-9889-fcbc425bb729",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "compare": "selectedFields",
+        "fieldsToCompare": "referenznummer",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        1344,
+        -288
+      ],
+      "id": "2b027c14-b073-413f-8213-f43ec25907b7",
+      "name": "Dubletten entfernen"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "suchbegriff",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        -288
+      ],
+      "id": "88f57e3c-c4bb-496c-96be-25891341daff",
+      "name": "Begriffe aufteilen"
+    },
+    {
+      "parameters": {
+        "url": "https://rest.arbeitsagentur.de/jobboerse/jobsuche-service/pc/v6/jobs",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "was",
+              "value": "={{ $json.suchbegriff }}"
+            },
+            {
+              "name": "wo",
+              "value": "Duisburg"
+            },
+            {
+              "name": "umkreis",
+              "value": "40"
+            },
+            {
+              "name": "arbeitszeit",
+              "value": "vz"
+            },
+            {
+              "name": "angebotsart",
+              "value": "1"
+            },
+            {
+              "name": "veroeffentlichtseit",
+              "value": "7"
+            },
+            {
+              "name": "size",
+              "value": "25"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "jobboerse-jobsuche"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        896,
+        -288
+      ],
+      "id": "1e34e6f5-7bab-4c75-9636-834547a54ff0",
+      "name": "Jobbörse abfragen"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "ergebnisliste",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        1120,
+        -288
+      ],
+      "id": "535cad7d-4d79-4df8-a981-aa516d41e5cc",
+      "name": "Stellen aufteilen"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "758f46dc-2a12-4178-a456-2717ceede879",
+              "leftValue": "={{ $json.arbeitszeitVollzeit }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1568,
+        -288
+      ],
+      "id": "2f85edaa-b94b-425c-8aef-5a2aab77d85d",
+      "name": "Nur Vollzeit"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Du bewertest eine Stellenanzeige für einen Bewerber und liest drei Angaben aus der Anzeige aus.\n\nPROFIL DES BEWERBERS:\n- Angehender AI Implementation Architect (IHK), Prüfung am 08.03.2027, verfügbar ab März 2027\n- Quereinsteiger: 6 Jahre Bundeswehr, mittlerer Schulabschluss (Fachoberschulreife), Berufsschulabschluss\n- Kenntnisse: Make.com, n8n, Einbindung von Sprachmodellen in Abläufe, Google Workspace, REST-APIs, erste Webhooks, KI-Agenten (in Weiterbildung), DSGVO-Grundlagen\n- Deutsch Muttersprache, Englisch B1, Führerschein\n\nWÜNSCHE:\n- Junior-Stelle in KI- oder Prozessautomatisierung, KI-Support oder digitaler Prozessassistenz; alternativ Büro mit klarem Digitalisierungsbezug\n- Vollzeit\n- Arbeitsort NUR in einem dieser Orte: Duisburg, Moers, Krefeld, Kempen, Neukirchen-Vluyn, Kamp-Lintfort, Rheinberg, Dinslaken, Oberhausen, Mülheim an der Ruhr, Essen, Düsseldorf, Ratingen, Meerbusch, Neuss, Viersen, Wesel. Vollständig remote ist ebenfalls erlaubt.\n- Einarbeitung und Mentoring sind wichtig; Festanstellung bevorzugt\n- Nicht gewünscht: Fahrberufe, Rettungsdienst, Sicherheitsdienst, körperliche Arbeit ohne Perspektive\n\nBEWERTUNG: Vergib für jedes Kriterium eine eigene Teilnote nach diesen festen Stufen. Rechne KEINE Summe aus, das macht ein anderes System.\n\n1. taetigkeit (0 bis 40): Wie gut passt die HAUPTAUFGABE zu den Wünschen?\n   - 30 bis 40: Kernaufgabe ist KI-Einführung, Prozessautomatisierung, Workflow- oder No-Code-Automatisierung oder KI-Support.\n   - 20 bis 29: Digitalisierung, IT-Beratung oder Prozessmanagement, bei dem der Bewerber Abläufe aktiv gestaltet oder einführt.\n   - 10 bis 19: Büro-, Service- oder Sachbearbeitungsstelle, bei der Digitalisierung oder KI-Tools nur Nebensache sind. Callcenter, Kundenservice, Hotline, Vertrieb und reine Datenerfassung liegen IMMER in dieser Stufe oder darunter, auch wenn KI-Tools erwähnt werden.\n   - 0 bis 9: kein Bezug zu Digitalisierung oder Prozessen.\n2. anforderungen (0 bis 30): Kann ein Quereinsteiger mit diesem Profil die Anforderungen erfüllen?\n   - 25 bis 30: Quereinstieg ausdrücklich erwünscht oder keine formalen Hürden.\n   - 15 bis 24: eine Ausbildung oder Erfahrung ist erwünscht, aber nicht zwingend.\n   - 5 bis 14: Studium oder mehrjährige Berufserfahrung wird gefordert.\n   - 0 bis 4: Studium UND Senior- oder Führungserfahrung werden gefordert.\n3. ort (0 bis 20): 20 = Ort aus der Liste und Homeoffice möglich oder vollständig remote; 15 = Ort aus der Liste ohne Homeoffice.\n4. einarbeitung (0 bis 10): 8 bis 10 = Einarbeitung, Mentor oder Weiterbildung ausdrücklich zugesagt; 3 bis 7 = allgemein erwähnt; 0 bis 2 = nichts dazu.\n\nMUSS-KRITERIEN: Setze muss_kriterium_verletzt auf true, wenn der Arbeitsort nicht in der Liste liegt und die Stelle nicht vollständig remote ist, oder wenn es keine Vollzeit ist, oder wenn es ein nicht gewünschter Beruf ist. Sonst false.\n\nBewerte nur, was in der Anzeige steht. Erfinde nichts.\nDer Eintrittstermin gibt keinen Abzug. Liegt er vor März 2027, erwähne das kurz in der Begründung.\nDas Feld quereinstiegGeeignet mit dem Wert false bedeutet nur, dass der Arbeitgeber dazu nichts angegeben hat. Werte es NICHT als Ausschluss. Nur der Wert true zählt als Pluspunkt bei den Anforderungen.\n\nBEGRÜNDUNG: höchstens 2 kurze Sätze. Nenne den wichtigsten Grund für die Einstufung der Tätigkeit und, falls vorhanden, die größte Lücke.\n\nANGABEN AUSLESEN (nur übernehmen, was wörtlich in der Anzeige steht; nichts erraten; fehlt eine Angabe, gib einen leeren Text \"\" zurück):\n- frist: Bewerbungsschluss im Format TT.MM.JJJJ. Nicht der Eintrittstermin und nicht das Veröffentlichungsdatum.\n- ansprechperson: Die Person, an die die Bewerbung gerichtet werden soll, mit Anrede, z. B. \"Frau Janna Ruiters\" oder \"Herr Max Muster\". Gibt es mehrere, nimm die für Fragen zum Bewerbungsverfahren. Ohne Anrede nur den Namen.\n- kennziffer: Die Kennziffer oder Referenznummer, die bei der Bewerbung angegeben werden soll. Steht im Feld chiffrenummer ein Wert, übernimm diesen.\n\nSTELLENANZEIGE:\n{{ JSON.stringify($json) }}",
+        "hasOutputParser": true,
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        2240,
+        -288
+      ],
+      "id": "2892011e-df0f-41e5-ae6c-6ca222afbe7e",
+      "name": "KI-Bewertung",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "d2842f84-0d07-4098-9f3f-e19dbbe620d0",
+              "leftValue": "={{ $json.output.punkte }}",
+              "rightValue": 60,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2592,
+        -288
+      ],
+      "id": "9da349e9-3f9b-4a99-ad07-2e47d833bd34",
+      "name": "Ab 60 Punkte"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7937adc2-e827-426a-b05b-14c549c0e855",
+              "name": "suchbegriff",
+              "value": "[\"KI\", \"Künstliche Intelligenz\", \"Digitalisierung\", \"IT-Support\", \"Prozessmanagement\"]",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        448,
+        -288
+      ],
+      "id": "886f9196-ade1-408b-b142-8d6946427ebb",
+      "name": "Suchbegriffe",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "url": "=https://rest.arbeitsagentur.de/jobboerse/jobsuche-service/pc/v4/jobdetails/{{ $json.referenznummer.base64Encode() }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "jobboerse-jobsuche"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2d9cd928-e8b7-4951-8f31-6a274a1e624a",
+      "name": "Details laden",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2016,
+        -288
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "ID_DEINER_GOOGLE_TABELLE",
+          "mode": "list",
+          "cachedResultName": "Bewerbungsassistent",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/ID_DEINER_GOOGLE_TABELLE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Tabellenblatt1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/ID_DEINER_GOOGLE_TABELLE/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "referenznummer": "={{ $('Nur Vollzeit').item.json.referenznummer }}",
+            "titel": "={{ $('Nur Vollzeit').item.json.stellenangebotsTitel }}",
+            "firma": "={{ $('Nur Vollzeit').item.json.firma }}",
+            "ort": "={{ $('Nur Vollzeit').item.json.stellenlokationen[0].adresse.ort }}",
+            "link": "=https://www.arbeitsagentur.de/jobsuche/jobdetail/{{ $('Nur Vollzeit').item.json.referenznummer }}",
+            "punkte": "={{ $json.output.punkte }}",
+            "begruendung": "={{ $json.output.begruendung }}",
+            "status": "neu",
+            "gefunden_am": "={{ $now.toFormat('dd.MM.yyyy') }}",
+            "frist": "={{ $json.output.frist }}",
+            "ansprechperson": "={{ $json.output.ansprechperson }}",
+            "kennziffer": "={{ $json.output.kennziffer }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "referenznummer",
+              "id": "referenznummer",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "titel",
+              "id": "titel",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "firma",
+              "id": "firma",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "ort",
+              "id": "ort",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "link",
+              "id": "link",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "punkte",
+              "id": "punkte",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "begruendung",
+              "id": "begruendung",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "frist",
+              "id": "frist",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "status",
+              "id": "status",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "gefunden_am",
+              "id": "gefunden_am",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "ansprechperson",
+              "id": "ansprechperson",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "kennziffer",
+              "id": "kennziffer",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2816,
+        -288
+      ],
+      "id": "7165195d-01eb-4268-904d-23d647a720c2",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "cachedResultName": "Bewerbungsassistent",
+          "mode": "list",
+          "value": "ID_DEINER_GOOGLE_TABELLE"
+        },
+        "sheetName": {
+          "__rl": true,
+          "cachedResultName": "Tabellenblatt1",
+          "mode": "list",
+          "value": "gid=0"
+        },
+        "options": {}
+      },
+      "id": "464effce-cd94-41ef-9d1a-b886d8f338bd",
+      "name": "Tabelle lesen",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        -288
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "a1c3e5f7-0b2d-4e6f-8a9b-1c2d3e4f5a6b",
+              "leftValue": "={{ $('Tabelle lesen').all().map(i => i.json.referenznummer).includes($json.referenznummer) }}",
+              "operator": {
+                "operation": "false",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          }
+        },
+        "options": {}
+      },
+      "id": "71ead222-b901-4773-9417-7e9e1512c52d",
+      "name": "Nur neue Stellen",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1792,
+        -288
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "b7d1e2f3-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+              "leftValue": "={{ $('Ab 60 Punkte').item.json.output.punkte }}",
+              "operator": {
+                "operation": "gte",
+                "type": "number"
+              },
+              "rightValue": 70
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          }
+        },
+        "options": {}
+      },
+      "id": "bdd8b181-52d9-4837-94e6-ac85611dcda5",
+      "name": "Ab 70 Punkte",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2592,
+        -112
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Du schreibst genau EINEN Absatz für das Anschreiben von Cedrik Jammu. Der Rest des Anschreibens steht schon fest. Dein Absatz kommt direkt nach der Einleitung und soll zeigen, warum er zu GENAU DIESER Stelle passt.\n\nPROFIL (verwende NUR diese Fakten):\n- Weiterbildung AI Implementation Architect (IHK), Abschluss März 2027. Inhalte: KI-Grundlagen und Large Language Models, Prompting, KI-Agenten, KI-Potenziale in Unternehmen erkennen und eine Roadmap erstellen, KI-Projektmanagement, Change Management, EU AI Act, Datenanalyse mit generativer KI, No-Code-Prototypen entwickeln und testen\n- Praxis aus eigenen Übungsprojekten: Geschäftsabläufe in einzelne Schritte zerlegen und automatisieren, Sprachmodelle in Abläufe einbinden, Fehlerfälle mitdenken, Google Workspace, DSGVO-Grundlagen\n- Deutsch Muttersprache, Englisch B1, Führerschein Klasse B\n\nSTEHT SCHON IM ANSCHREIBEN (NICHT erwähnen, auch nicht umschrieben): Bundeswehr, Stabsarbeit, Sachschadensmeldungen, n8n, Make.com, REST-API, Webhooks, die Projekte Bewerbungsassistent, E-Mail-Sortierung und Kundenanfragen, Claude als KI-Assistent, GitHub, strukturiertes Arbeiten, Zuverlässigkeit, Ruhe unter Zeitdruck, schnelle Einarbeitung in neue Werkzeuge.\n\nREGELN:\n- Genau 2 bis 3 Sätze, Ich-Form, natürliches und sachliches Deutsch, keine Floskeln, kein Eigenlob wie \"was mich geeignet macht\".\n- Beginne NICHT mit einem Satz über die Anzeige selbst (verboten: \"Die Anzeige legt Wert auf ...\", \"In Ihrer Anzeige ...\"). Der erste Satz nennt direkt eine konkrete Aufgabe oder Anforderung der Stelle und verbindet sie mit einem Punkt aus dem Profil.\n- Jeder Satz greift eine konkrete Aufgabe oder Anforderung aus der Anzeige auf und verbindet sie mit einem passenden Punkt aus dem Profil.\n- Übernimm wichtige Fachbegriffe aus der Anzeige wörtlich, wenn sie zum Profil passen.\n- BELEGBARKEIT: Jede Aussage muss der Bewerber im Vorstellungsgespräch mit einem konkreten Beispiel belegen können. Inhalte der Weiterbildung beschreibst du als Lerninhalte (\"lerne ich\", \"Schwerpunkt meiner Weiterbildung\"), nie als Berufserfahrung.\n- Behaupte NIE eine Fähigkeit, Erfahrung oder einen Abschluss, der nicht im Profil steht. Keine Jahre an Erfahrung erfinden. Schreibe nicht so, als hätte er schon beruflich beraten, geschult, präsentiert oder Kunden betreut.\n- Keine allgemeinen Eigenschaften wie \"kommunikationsstark\", \"kundenorientiert\", \"erkläre Technik verständlich\" oder \"teamfähig\".\n- Erwähne keine Ausbildung ohne Abschluss. Gehe nicht auf Anforderungen ein, die das Profil nicht erfüllt, und entschuldige dich nicht dafür.\n- Keine Anrede, kein Gruß, keine Gedankenstriche.\n\nGEHALT: Setze gehalt_gefragt auf true, wenn die Anzeige ausdrücklich um eine Gehaltsvorstellung oder einen Gehaltswunsch bittet, sonst false.\n\nE-MAIL: Setze bewerbung_email auf die E-Mail-Adresse, an die laut Anzeige Bewerbungen geschickt werden sollen. Nur eine Adresse übernehmen, die wörtlich in der Anzeige steht. Gibt es keine oder soll die Bewerbung über ein Portal oder Formular laufen, gib einen leeren Text \"\" zurück.\n\nSTELLENANZEIGE:\n{{ JSON.stringify($('Details laden').item.json) }}",
+        "hasOutputParser": true,
+        "batching": {}
+      },
+      "id": "37fd2a5f-aea2-488c-8726-3313cd95efdb",
+      "name": "KI-Absatz",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        2816,
+        -112
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "cachedResultName": "Claude Haiku 5.5",
+          "mode": "list",
+          "value": "claude-haiku-5-5"
+        },
+        "options": {
+          "temperature": 0.3
+        }
+      },
+      "id": "b7ced561-8587-4d2e-aa0c-4b8096abd796",
+      "name": "Anthropic Chat Model Absatz",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [
+        2816,
+        112
+      ],
+      "credentials": {
+        "anthropicApi": {
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"ki_absatz\": \"Zwei bis drei Sätze, die Anforderungen der Anzeige mit dem Profil verbinden.\",\n  \"gehalt_gefragt\": false,\n  \"bewerbung_email\": \"bewerbung@firma.de\"\n}"
+      },
+      "id": "1a4eabc2-17f4-4976-931d-23568eebd5e7",
+      "name": "Parser Absatz",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2960,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "copy",
+        "fileId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "ID_DEINER_ANSCHREIBEN_VORLAGE"
+        },
+        "name": "=Anschreiben {{ $('Nur Vollzeit').item.json.firma }} – {{ $('Nur Vollzeit').item.json.stellenangebotsTitel }}",
+        "options": {}
+      },
+      "id": "8377b52e-6a47-424b-b0df-2dfcf5158eb0",
+      "name": "Vorlage kopieren",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        3168,
+        -112
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "={{ $json.id }}",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "replaceAll",
+              "text": "{{FIRMA}}",
+              "replaceText": "={{ $('Nur Vollzeit').item.json.firma }}",
+              "matchCase": true
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{ZU_HAENDEN}}",
+              "replaceText": "={{ $('Ab 60 Punkte').item.json.output.ansprechperson ? '\\nz. Hd. ' + $('Ab 60 Punkte').item.json.output.ansprechperson : '' }}",
+              "matchCase": true
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{STRASSE}}",
+              "replaceText": "={{ (($('Nur Vollzeit').item.json.stellenlokationen[0].adresse.strasse || '') + ' ' + ($('Nur Vollzeit').item.json.stellenlokationen[0].adresse.hausnummer || '')).trim() }}",
+              "matchCase": true
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{PLZ_ORT}}",
+              "replaceText": "={{ (($('Nur Vollzeit').item.json.stellenlokationen[0].adresse.plz || '') + ' ' + $('Nur Vollzeit').item.json.stellenlokationen[0].adresse.ort).trim() }}",
+              "matchCase": true
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{DATUM}}",
+              "replaceText": "={{ $now.toFormat('dd.MM.yyyy') }}",
+              "matchCase": true
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{TITEL}}",
+              "replaceText": "={{ $('Nur Vollzeit').item.json.stellenangebotsTitel.replace(/\\s*\\([mwdf]\\s*\\/\\s*[mwdf]\\s*\\/\\s*[mwdf]\\)/gi, '').trim() }}",
+              "matchCase": true
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{KENNZIFFER_ZEILE}}",
+              "replaceText": "={{ ($('Ab 60 Punkte').item.json.output.kennziffer && !$('Ab 60 Punkte').item.json.output.kennziffer.endsWith('-S')) ? '\\nKennziffer: ' + $('Ab 60 Punkte').item.json.output.kennziffer : '' }}",
+              "matchCase": true
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{ANREDE}}",
+              "replaceText": "={{ (() => { const p = ($('Ab 60 Punkte').item.json.output.ansprechperson || '').trim(); if (!p) return 'Sehr geehrte Damen und Herren'; const nach = p.split(' ').slice(-1)[0]; if (p.startsWith('Frau ')) return 'Sehr geehrte Frau ' + nach; if (p.startsWith('Herr ')) return 'Sehr geehrter Herr ' + nach; return 'Guten Tag ' + p; })() }}",
+              "matchCase": true
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{KI_ABSATZ}}",
+              "replaceText": "={{ $('KI-Absatz').item.json.output.ki_absatz }}",
+              "matchCase": true
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{GEHALT_SATZ}}",
+              "replaceText": "={{ $('KI-Absatz').item.json.output.gehalt_gefragt ? ' Meine Gehaltsvorstellung liegt bei XX.XXX € brutto im Jahr.' : '' }}",
+              "matchCase": true
+            }
+          ]
+        }
+      },
+      "id": "1967bcc7-2080-4b04-b589-b75e23397c1f",
+      "name": "Platzhalter füllen",
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        3392,
+        -112
+      ],
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Vorlage kopieren').item.json.id }}"
+        },
+        "options": {
+          "binaryPropertyName": "anschreiben",
+          "googleFileConversion": {
+            "conversion": {
+              "docsToFormat": "application/pdf"
+            }
+          },
+          "fileName": "Anschreiben_Cedrik_Jammu.pdf"
+        }
+      },
+      "id": "726cfb77-70f1-40b5-8994-ccb57b38af6b",
+      "name": "Anschreiben als PDF",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        3616,
+        -112
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "ID_DEINES_LEBENSLAUFS",
+          "mode": "list",
+          "cachedResultName": "Lebenslauf Cedrik Jammu.pdf",
+          "cachedResultUrl": "https://drive.google.com/file/d/ID_DEINES_LEBENSLAUFS/view?usp=drivesdk"
+        },
+        "options": {
+          "binaryPropertyName": "lebenslauf",
+          "fileName": "Lebenslauf_Cedrik_Jammu.pdf"
+        }
+      },
+      "id": "47d4b59a-5325-4833-bde5-57a6d9f40a4b",
+      "name": "Lebenslauf laden",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        3840,
+        -112
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "ID_DEINES_ZEUGNISSES",
+          "mode": "list",
+          "cachedResultName": "Zeugnis Berufsschule Cedrik Jammu.pdf",
+          "cachedResultUrl": "https://drive.google.com/file/d/ID_DEINES_ZEUGNISSES/view?usp=drivesdk"
+        },
+        "options": {
+          "binaryPropertyName": "zeugnis",
+          "fileName": "Zeugnis_Berufsschule_Cedrik_Jammu.pdf"
+        }
+      },
+      "id": "9f772438-19d4-44d6-8c67-bb1350f7e488",
+      "name": "Zeugnis laden",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        4064,
+        -112
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ ($('KI-Absatz').item.json.output.bewerbung_email ? '' : '[Kontakt prüfen] ') + 'Bewerbung als ' + $('Nur Vollzeit').item.json.stellenangebotsTitel.replace(/\\s*\\([mwdf]\\s*\\/\\s*[mwdf]\\s*\\/\\s*[mwdf]\\)/gi, '').trim() + (($('Ab 60 Punkte').item.json.output.kennziffer && !$('Ab 60 Punkte').item.json.output.kennziffer.endsWith('-S')) ? ' – Kennziffer ' + $('Ab 60 Punkte').item.json.output.kennziffer : '') }}",
+        "message": "={{ ($('KI-Absatz').item.json.output.bewerbung_email ? '' : 'HINWEIS FÜR DICH (vor dem Absenden löschen): In den Daten der Jobbörse fehlt eine Bewerbungs-E-Mail. Die Schnittstelle liefert Kontaktdaten oft nicht mit. Öffne die Stellenseite und prüfe unter „Informationen zur Bewerbung“ Ansprechperson und E-Mail-Adresse. Wenn dort keine steht, reiche die Bewerbung über diesen Link ein: ' + ($('Nur Vollzeit').item.json.externeURL || ('https://www.arbeitsagentur.de/jobsuche/jobdetail/' + $('Nur Vollzeit').item.json.referenznummer)) + ($('Ab 60 Punkte').item.json.output.frist ? ' | Frist: ' + $('Ab 60 Punkte').item.json.output.frist : '') + ' | Punkte: ' + $('Ab 60 Punkte').item.json.output.punkte + '\\n\\n------------------------------\\n\\n') + (() => { const p = ($('Ab 60 Punkte').item.json.output.ansprechperson || '').trim(); if (!p) return 'Sehr geehrte Damen und Herren'; const nach = p.split(' ').slice(-1)[0]; if (p.startsWith('Frau ')) return 'Sehr geehrte Frau ' + nach; if (p.startsWith('Herr ')) return 'Sehr geehrter Herr ' + nach; return 'Guten Tag ' + p; })() + ',\\n\\nanbei sende ich Ihnen meine Bewerbung als ' + $('Nur Vollzeit').item.json.stellenangebotsTitel.replace(/\\s*\\([mwdf]\\s*\\/\\s*[mwdf]\\s*\\/\\s*[mwdf]\\)/gi, '').trim() + '. Im Anhang finden Sie mein Anschreiben, meinen Lebenslauf und mein Zeugnis.\\n\\nÜber eine Rückmeldung und die Gelegenheit zu einem persönlichen Gespräch freue ich mich.\\n\\nMit freundlichen Grüßen\\nCedrik Jammu\\nDEINE_TELEFONNUMMER\\nlinkedin.com/in/cedrikjammu' }}",
+        "options": {
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {
+                "property": "anschreiben,lebenslauf,zeugnis"
+              }
+            ]
+          },
+          "sendTo": "={{ $('KI-Absatz').item.json.output.bewerbung_email || 'DEINE_EMAIL@beispiel.de' }}"
+        }
+      },
+      "id": "8e554b27-fa29-483e-88ac-d875c560dfa6",
+      "name": "Gmail-Entwurf",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        4288,
+        -112
+      ],
+      "webhookId": "4ea60c37-4f38-403b-b521-3b0b9a1ad419",
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      },
+      "id": "834279dc-05bc-490c-8c09-52030c6c5105",
+      "name": "Jeden Montag 7 Uhr",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        -480
+      ]
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "stellen",
+        "options": {}
+      },
+      "id": "50b12194-a907-4f56-ad16-7032b5b53be0",
+      "name": "Treffer sammeln",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        3040,
+        -480
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "DEINE_EMAIL@beispiel.de",
+        "subject": "={{ 'Bewerbungsassistent: ' + $json.stellen.length + ' neue passende Stelle' + ($json.stellen.length === 1 ? '' : 'n') + ' (' + $now.toFormat('dd.MM.yyyy') + ')' }}",
+        "message": "={{ '<p>Hallo Cedrik,</p><p>diese Woche hat dein Bewerbungsassistent <b>' + $json.stellen.length + '</b> neue Stelle(n) ab 60 Punkten gefunden. Alle stehen auch in deiner Tabelle.</p><table border=\"1\" cellpadding=\"6\" cellspacing=\"0\" style=\"border-collapse:collapse;font-family:Arial,sans-serif;font-size:14px\"><tr style=\"background:#eeeeee\"><th>Punkte</th><th>Stelle</th><th>Firma</th><th>Ort</th><th>Frist</th><th>Entwurf</th></tr>' + $json.stellen.slice().sort((a, b) => Number(b.punkte) - Number(a.punkte)).map(s => '<tr><td style=\"text-align:center\"><b>' + s.punkte + '</b></td><td><a href=\"' + s.link + '\">' + s.titel + '</a><br><small>' + s.begruendung + '</small></td><td>' + s.firma + '</td><td>' + s.ort + '</td><td>' + (s.frist || '–') + '</td><td>' + (Number(s.punkte) >= 70 ? 'ja, in Gmail' : 'nein') + '</td></tr>').join('') + '</table><p>Vor dem Absenden: Kontaktdaten auf der Stellenseite prüfen und jedes Anschreiben selbst lesen. Es wird nichts automatisch verschickt.</p>' }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "defca0b1-950f-4380-8652-0b871f19dfc8",
+      "name": "Übersichtsmail",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        3264,
+        -480
+      ],
+      "webhookId": "d8e95166-a425-4257-84e1-1eaa9f2d194b",
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c1a2b3c4-punkte-berechnen-0001",
+              "name": "output",
+              "type": "object",
+              "value": "={{ (() => { const o = $json.output || {}; const t = o.teilpunkte || o; const k = (v, max) => Math.max(0, Math.min(max, Number(v) || 0)); const tae = k(t.taetigkeit, 40); const anf = k(t.anforderungen, 30); const ort = k(t.ort, 20); const ein = k(t.einarbeitung, 10); const fehler = !$json.output; let punkte = tae + anf + ort + ein; if (fehler || o.muss_kriterium_verletzt === true) punkte = 0; else if (tae < 20) punkte = Math.min(punkte, 59); else if (anf < 15) punkte = Math.min(punkte, 69); return { punkte, begruendung: fehler ? 'KI-Antwort fehlerhaft, Stelle nicht bewertet' : (o.begruendung || ''), frist: o.frist || '', ansprechperson: o.ansprechperson || '', kennziffer: o.kennziffer || '', teilpunkte: { taetigkeit: tae, anforderungen: anf, ort, einarbeitung: ein }, muss_kriterium_verletzt: o.muss_kriterium_verletzt === true, ki_fehler: fehler }; })() }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2569ba37-5414-4823-b74e-961945430201",
+      "name": "Punkte berechnen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2416,
+        -480
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "KI-Bewertung",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "KI-Bewertung",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Begriffe aufteilen": {
+      "main": [
+        [
+          {
+            "node": "Jobbörse abfragen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Jobbörse abfragen": {
+      "main": [
+        [
+          {
+            "node": "Stellen aufteilen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stellen aufteilen": {
+      "main": [
+        [
+          {
+            "node": "Dubletten entfernen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Suchbegriffe": {
+      "main": [
+        [
+          {
+            "node": "Begriffe aufteilen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dubletten entfernen": {
+      "main": [
+        [
+          {
+            "node": "Nur Vollzeit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Details laden": {
+      "main": [
+        [
+          {
+            "node": "KI-Bewertung",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ab 60 Punkte": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Tabelle lesen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tabelle lesen": {
+      "main": [
+        [
+          {
+            "node": "Suchbegriffe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nur Vollzeit": {
+      "main": [
+        [
+          {
+            "node": "Nur neue Stellen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nur neue Stellen": {
+      "main": [
+        [
+          {
+            "node": "Details laden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Ab 70 Punkte",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Treffer sammeln",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ab 70 Punkte": {
+      "main": [
+        [
+          {
+            "node": "KI-Absatz",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model Absatz": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "KI-Absatz",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parser Absatz": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "KI-Absatz",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "KI-Absatz": {
+      "main": [
+        [
+          {
+            "node": "Vorlage kopieren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vorlage kopieren": {
+      "main": [
+        [
+          {
+            "node": "Platzhalter füllen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Platzhalter füllen": {
+      "main": [
+        [
+          {
+            "node": "Anschreiben als PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anschreiben als PDF": {
+      "main": [
+        [
+          {
+            "node": "Lebenslauf laden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lebenslauf laden": {
+      "main": [
+        [
+          {
+            "node": "Zeugnis laden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Zeugnis laden": {
+      "main": [
+        [
+          {
+            "node": "Gmail-Entwurf",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Jeden Montag 7 Uhr": {
+      "main": [
+        [
+          {
+            "node": "Tabelle lesen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Treffer sammeln": {
+      "main": [
+        [
+          {
+            "node": "Übersichtsmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "KI-Bewertung": {
+      "main": [
+        [
+          {
+            "node": "Punkte berechnen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Punkte berechnen": {
+      "main": [
+        [
+          {
+            "node": "Ab 60 Punkte",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true,
+    "timezone": "Europe/Berlin"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp"
+  },
+  "nodeGroups": [],
+  "tags": []
+}
