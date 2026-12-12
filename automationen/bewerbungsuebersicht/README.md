@@ -2,6 +2,8 @@
 
 **Werkzeuge:** Zapier (Durable Workflow) · Gmail · AI by Zapier · Schedule by Zapier
 
+**Gebaut mit:** Den Workflow hat der KI-Assistent Claude für mich gebaut. Wie der Code im Einzelnen funktioniert, kann ich noch nicht erklären.
+
 ## Problem
 
 Während einer Jobsuche kommen Einladungen, Kalendertermine, Erinnerungen und Bitten um Unterlagen von verschiedenen Arbeitgebern und Recruiting-Tools. Dazwischen liegen Jobbenachrichtigungen, Newsletter und Anmeldecodes. Um zu wissen, welcher Termin als Nächstes ansteht und was noch offen ist, muss man jedes Mal das ganze Postfach durchgehen.
@@ -56,13 +58,6 @@ Bekannte Grenzen:
 - Ob etwas erledigt ist, weiß die KI nicht. Eine erledigte Bitte steht so lange unter „Offen“, bis die Mail älter als 14 Tage ist.
 - Termine werden aus den Mails gelesen, nicht aus dem Kalender.
 - Mögliche Erweiterung: Termine automatisch in Google Calendar eintragen oder erledigte Punkte über ein Gmail-Label markieren.
-
-## Was ich dabei gelernt habe
-
-- Wie ein Zapier-Workflow als Code aufgebaut ist (`defineDurable`, einzelne `ctx.step`-Schritte)
-- Dass man die KI nicht nur zusammenfassen, sondern auch filtern lassen kann, wenn sich eine Regel nicht als Stichwortliste schreiben lässt
-- Warum eine strukturierte KI-Ausgabe (ja/nein-Feld) besser ist als freien Text auszuwerten
-- Dass man vor dem Veröffentlichen testet: Im ersten Test war das gewählte KI-Modell im Testzeitraum gesperrt. Der Fehler fiel im Entwurf auf, nicht erst im Live-Betrieb.
 
 ## Dateien
 

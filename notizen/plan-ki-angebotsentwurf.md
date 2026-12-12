@@ -2,6 +2,8 @@
 
 Nächstes Portfolio-Projekt, wird im Unterricht gebaut.
 
+> Diesen Plan hat der KI-Assistent Claude nach meinen Vorgaben geschrieben.
+
 ## Beispielbetrieb
 
 **Malerbetrieb „Farbwerk Rhein“** (ausgedacht)

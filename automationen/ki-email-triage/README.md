@@ -2,6 +2,8 @@
 
 **Werkzeuge:** Make · Gmail · OpenAI (gpt-5-nano) · Make Data Store
 
+**Gebaut mit:** Unterstützung von ChatGPT. Ich habe das Szenario zusammen mit ChatGPT gebaut, quasi als Unterricht. Den geplanten Ausbau (`blueprint-geplant.json`) hat der KI-Assistent Claude entworfen.
+
 ## Problem
 
 Kleine Betriebe, zum Beispiel aus dem Handwerk, bekommen täglich viele E-Mails. Darunter sind echte Notfälle (Wasserschaden, Stromausfall), Beschwerden, neue Aufträge und Belangloses. Wer alles der Reihe nach liest, übersieht leicht den einen Notfall, der sofort Aufmerksamkeit braucht.

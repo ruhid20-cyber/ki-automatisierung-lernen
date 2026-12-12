@@ -2,6 +2,8 @@
 
 **Werkzeuge:** Make · Gmail · Google Sheets · Make Data Store
 
+**Gebaut mit:** Unterstützung von ChatGPT. Ich habe das Szenario zusammen mit ChatGPT gebaut, quasi als Unterricht. Den geplanten Ausbau (`blueprint-geplant.json`) hat der KI-Assistent Claude entworfen.
+
 ## Problem
 
 Anfragen kommen per E-Mail rein und gehen im Postfach unter. Es gibt keine Übersicht, welche Anfrage neu ist, welche schon bearbeitet wurde und welche noch offen ist.

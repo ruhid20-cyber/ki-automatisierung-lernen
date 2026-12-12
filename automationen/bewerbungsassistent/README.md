@@ -2,7 +2,7 @@
 
 **Werkzeuge:** n8n (Cloud) · REST-API der Jobbörse der Bundesagentur für Arbeit · Claude Haiku (KI-Modell) · Google Sheets · Google Docs · Google Drive · Gmail
 
-**Gebaut mit:** dem KI-Assistenten Claude. Ich habe die Anforderungen und Regeln festgelegt, die wichtigen Entscheidungen getroffen und jeden Schritt getestet. Die meisten Knoten in n8n hat Claude nach meinen Vorgaben angelegt. Ich kann erklären, was jeder Knoten tut und warum er da ist. Ohne Hilfe nachbauen kann ich das Projekt noch nicht.
+**Gebaut mit:** Unterstützung des KI-Assistenten Claude. Ich habe die Anforderungen und Regeln festgelegt, die wichtigen Entscheidungen getroffen und die wichtigsten Fälle getestet. Die meisten Knoten in n8n hat Claude nach meinen Vorgaben angelegt. Ich kann erklären, was jeder Knoten tut und warum er da ist. Ohne Hilfe nachbauen kann ich das Projekt noch nicht.
 
 **Stand:** läuft seit dem 10.12.2026 automatisch jeden Montag um 7 Uhr. Am selben Tag habe ich die erste Bewerbung verschickt, die mit dem Assistenten vorbereitet wurde.
 
@@ -52,7 +52,7 @@ Punkte berechnen (n8n, nicht die KI)
                                 → Lebenslauf und Zeugnis aus Drive laden
                                 → Gmail-Entwurf mit drei Anhängen
 
-Fehler in einem automatischen Lauf → eigener Error-Workflow „Fehlermeldung per Mail“
+Fehler in einem automatischen Lauf → eigener Error-Workflow „Fehlermeldung per Mail“ (komplett von Claude gebaut)
 ```
 
 ## Wie die Punkte entstehen
