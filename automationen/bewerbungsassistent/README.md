@@ -4,7 +4,7 @@
 
 **Gebaut mit:** Unterstützung des KI-Assistenten Claude. Ich habe die Anforderungen und Regeln festgelegt, die wichtigen Entscheidungen getroffen und die wichtigsten Fälle getestet. Die meisten Knoten in n8n hat Claude nach meinen Vorgaben angelegt. Ich kann erklären, was jeder Knoten tut und warum er da ist. Ohne Hilfe nachbauen kann ich das Projekt noch nicht.
 
-**Stand:** läuft seit dem 10.12.2026 automatisch jeden Montag um 7 Uhr. Am selben Tag habe ich die erste Bewerbung verschickt, die mit dem Assistenten vorbereitet wurde.
+**Stand:** Vom 10. bis 13.12.2026 war ein automatischer Lauf jeden Montag um 7 Uhr eingeschaltet. Ich habe ihn abgeschaltet, bevor der erste automatische Lauf stattfand. Der Workflow lässt sich jetzt nur noch von Hand starten. Am 10.12.2026 habe ich die erste Bewerbung verschickt, die mit dem Assistenten (von Hand gestartet) vorbereitet wurde.
 
 ## Problem
 
